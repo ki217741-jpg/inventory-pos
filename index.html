@@ -29,26 +29,25 @@
       line-height: 1.5;
     }
 
+    /* Top Bar - غير مثبت لتفادي تغطية المحتوى على الموبايل */
     .topbar {
-      position: sticky;
-      top: 0;
-      z-index: 40;
+      position: static;
       background: #0f172a;
       color: #fff;
-      padding: 12px 18px;
+      padding: 12px 16px;
       display: flex;
       flex-wrap: wrap;
-      gap: 12px;
+      gap: 10px;
       align-items: center;
       justify-content: space-between;
-      box-shadow: 0 4px 16px rgba(0,0,0,0.15);
+      box-shadow: 0 4px 16px rgba(0,0,0,0.12);
     }
     .brand {
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 8px;
       font-weight: 800;
-      font-size: 1.05rem;
+      font-size: 1rem;
     }
     .mode-switch {
       display: flex;
@@ -62,7 +61,7 @@
       border-radius: 10px;
       padding: 9px 14px;
       font-weight: 700;
-      font-size: 0.9rem;
+      font-size: 0.88rem;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
@@ -77,11 +76,11 @@
     .btn-success { background: var(--success); color: #fff; }
     .btn-light { background: #e2e8f0; color: #0f172a; }
     .btn-outline { background: transparent; color: #fff; border: 1px solid rgba(255,255,255,0.3); }
-    .btn-sm { padding: 5px 10px; font-size: 0.8rem; border-radius: 8px; }
+    .btn-sm { padding: 6px 10px; font-size: 0.8rem; border-radius: 8px; }
 
     .container {
       max-width: 1280px;
-      margin: 18px auto 48px;
+      margin: 16px auto 48px;
       padding: 0 14px;
     }
 
@@ -207,12 +206,7 @@
       justify-content: space-between;
       gap: 12px;
     }
-    .cart-controls {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      flex-wrap: wrap;
-    }
+    .cart-controls { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
     .cart-qty-input { width: 88px; text-align: center; font-weight: 800; }
 
     .badge {
@@ -537,8 +531,8 @@
         </div>
 
         <div class="pdf-footer-bar">
-          <div class="muted">يتم عرض فواتير اليوم تلقائياً مع بقاء الفواتير السابقة محفوظة في الأرشيف.</div>
-          <button class="btn btn-accent" onclick="exportInvoicesPDF()">📄 إرسال / تصدير PDF للفواتير المعروضة</button>
+          <div class="muted">يتم تصدير كل مندوب في صفحة PDF مستقلة تلقائياً.</div>
+          <button class="btn btn-accent" onclick="exportInvoicesPDF()">📄 إرسال / تصدير PDF (كل مندوب بصفحة)</button>
         </div>
       </div>
 
@@ -1371,11 +1365,70 @@
         ? "جميع الأيام (الأرشيف)"
         : (document.getElementById("invDateInput").value || todayStr());
 
-      const totalSales = rows.reduce((a, b) => a + Number(b.total || 0), 0);
-      const totalPaid = rows.reduce((a, b) => a + Number(b.paid || 0), 0);
-      const totalDue = rows.reduce((a, b) => a + Number(b.due || 0), 0);
-      const totalProfit = rows.reduce((a, b) => a + Number(b.profit || 0), 0);
-      const totalQty = rows.reduce((a, b) => a + Number(b.qty || 0), 0);
+      // تجميع الفواتير حسب المندوب لوضع كل مندوب في صفحة PDF مستقلة
+      const grouped = new Map();
+      for (const s of rows) {
+        const repKey = s.repName || "بدون مندوب";
+        if (!grouped.has(repKey)) grouped.set(repKey, []);
+        grouped.get(repKey).push(s);
+      }
+
+      const repEntries = [...grouped.entries()];
+      const pagesHtml = repEntries.map(([repName, repRows], idx) => {
+        const repQty = repRows.reduce((a, b) => a + Number(b.qty || 0), 0);
+        const repTotal = repRows.reduce((a, b) => a + Number(b.total || 0), 0);
+        const repPaid = repRows.reduce((a, b) => a + Number(b.paid || 0), 0);
+        const repDue = repRows.reduce((a, b) => a + Number(b.due || 0), 0);
+        const repProfit = repRows.reduce((a, b) => a + Number(b.profit || 0), 0);
+
+        return `
+          <section class="rep-page ${idx < repEntries.length - 1 ? "page-break" : ""}">
+            <h1>تقرير فواتير المندوب: ${escapeHtml(repName)}</h1>
+            <div class="meta">التاريخ / النطاق: ${escapeHtml(dateTitle)} | صفحة ${idx + 1} من ${repEntries.length} | عدد الفواتير: ${repRows.length}</div>
+            <table>
+              <thead>
+                <tr>
+                  <th>رقم الفاتورة</th>
+                  <th>الوقت</th>
+                  <th>العميل</th>
+                  <th>الكود</th>
+                  <th>الهاتف</th>
+                  <th>المنطقة</th>
+                  <th>المادة</th>
+                  <th>الكمية</th>
+                  <th>الإجمالي</th>
+                  <th>المدفوع</th>
+                  <th>المتبقي</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${repRows.map(s => `
+                  <tr>
+                    <td>${escapeHtml(s.id)}</td>
+                    <td>${escapeHtml(s.time)}</td>
+                    <td>${escapeHtml(s.customerName)}</td>
+                    <td>${escapeHtml(s.customerCode)}</td>
+                    <td>${escapeHtml(s.customerPhone)}</td>
+                    <td>${escapeHtml(s.area)}</td>
+                    <td>${escapeHtml(s.productName)}</td>
+                    <td>${s.qty}</td>
+                    <td>${Number(s.total).toLocaleString()}</td>
+                    <td>${Number(s.paid).toLocaleString()}</td>
+                    <td>${Number(s.due).toLocaleString()}</td>
+                  </tr>
+                `).join("")}
+              </tbody>
+            </table>
+            <div class="summary">
+              <div>مجموع الكميات: ${repQty.toLocaleString()}</div>
+              <div>إجمالي المبيعات: ${repTotal.toLocaleString()}</div>
+              <div>المدفوع: ${repPaid.toLocaleString()}</div>
+              <div>المتبقي: ${repDue.toLocaleString()}</div>
+              <div>الأرباح: ${repProfit.toLocaleString()}</div>
+            </div>
+          </section>
+        `;
+      }).join("");
 
       const win = window.open("", "_blank");
       win.document.write(`
@@ -1385,61 +1438,18 @@
           <meta charset="UTF-8" />
           <title>تقرير فواتير المخزن - ${escapeHtml(dateTitle)}</title>
           <style>
-            body { font-family: Tahoma, Arial, sans-serif; margin: 24px; color: #0f172a; }
-            h1 { margin: 0 0 6px; font-size: 20px; }
-            .meta { color: #475569; margin-bottom: 16px; font-size: 13px; }
-            table { width: 100%; border-collapse: collapse; font-size: 12px; }
-            th, td { border: 1px solid #cbd5e1; padding: 7px 8px; text-align: right; }
+            body { font-family: Tahoma, Arial, sans-serif; margin: 20px; color: #0f172a; }
+            h1 { margin: 0 0 6px; font-size: 19px; }
+            .meta { color: #475569; margin-bottom: 14px; font-size: 12.5px; }
+            table { width: 100%; border-collapse: collapse; font-size: 11.5px; }
+            th, td { border: 1px solid #cbd5e1; padding: 6px 7px; text-align: right; }
             th { background: #f1f5f9; }
-            .summary { margin-top: 16px; display: flex; gap: 18px; flex-wrap: wrap; font-weight: bold; font-size: 13px; }
+            .summary { margin-top: 14px; display: flex; gap: 16px; flex-wrap: wrap; font-weight: bold; font-size: 12.5px; }
+            .page-break { page-break-after: always; break-after: page; }
           </style>
         </head>
         <body>
-          <h1>تقرير فواتير المخزن والمبيعات</h1>
-          <div class="meta">التاريخ / النطاق: ${escapeHtml(dateTitle)} | عدد الفواتير: ${rows.length}</div>
-          <table>
-            <thead>
-              <tr>
-                <th>رقم الفاتورة</th>
-                <th>الوقت</th>
-                <th>المندوب</th>
-                <th>العميل</th>
-                <th>الكود</th>
-                <th>الهاتف</th>
-                <th>المنطقة</th>
-                <th>المادة</th>
-                <th>الكمية</th>
-                <th>الإجمالي</th>
-                <th>المدفوع</th>
-                <th>المتبقي</th>
-              </tr>
-            </thead>
-            <tbody>
-              ${rows.map(s => `
-                <tr>
-                  <td>${escapeHtml(s.id)}</td>
-                  <td>${escapeHtml(s.time)}</td>
-                  <td>${escapeHtml(s.repName)}</td>
-                  <td>${escapeHtml(s.customerName)}</td>
-                  <td>${escapeHtml(s.customerCode)}</td>
-                  <td>${escapeHtml(s.customerPhone)}</td>
-                  <td>${escapeHtml(s.area)}</td>
-                  <td>${escapeHtml(s.productName)}</td>
-                  <td>${s.qty}</td>
-                  <td>${Number(s.total).toLocaleString()}</td>
-                  <td>${Number(s.paid).toLocaleString()}</td>
-                  <td>${Number(s.due).toLocaleString()}</td>
-                </tr>
-              `).join("")}
-            </tbody>
-          </table>
-          <div class="summary">
-            <div>مجموع الكميات: ${totalQty.toLocaleString()}</div>
-            <div>إجمالي المبيعات: ${totalSales.toLocaleString()}</div>
-            <div>المدفوع: ${totalPaid.toLocaleString()}</div>
-            <div>المتبقي: ${totalDue.toLocaleString()}</div>
-            <div>الأرباح: ${totalProfit.toLocaleString()}</div>
-          </div>
+          ${pagesHtml}
           <script>window.onload = () => window.print();<\/script>
         </body>
         </html>
