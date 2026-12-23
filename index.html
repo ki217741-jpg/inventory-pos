@@ -20,13 +20,16 @@
       --radius: 14px;
     }
 
-    * { box-sizing: border-box; }
+    *, *::before, *::after { box-sizing: border-box; }
+
     html, body {
       margin: 0;
       padding: 0;
       width: 100%;
+      max-width: 100%;
       overflow-x: hidden;
     }
+
     body {
       font-family: system-ui, -apple-system, "Segoe UI", Tahoma, Arial, sans-serif;
       background: var(--bg);
@@ -34,11 +37,9 @@
       line-height: 1.5;
     }
 
-    /* Top Bar - ممتد من أقصى اليمين لأقصى اليسار */
+    /* Top Bar */
     .topbar {
-      position: static;
       width: 100%;
-      min-width: 100%;
       background: #0f172a;
       color: #fff;
       padding: 12px 16px;
@@ -47,7 +48,7 @@
       gap: 10px;
       align-items: center;
       justify-content: space-between;
-      box-shadow: 0 4px 16px rgba(0,0,0,0.12);
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12);
     }
     .brand {
       display: flex;
@@ -56,6 +57,7 @@
       font-weight: 800;
       font-size: 1rem;
       flex: 1 1 220px;
+      min-width: 0;
     }
     .mode-switch {
       display: flex;
@@ -66,13 +68,8 @@
       justify-content: flex-end;
     }
     @media (max-width: 720px) {
-      .mode-switch {
-        justify-content: flex-start;
-      }
-      .mode-switch .btn {
-        flex: 1 1 auto;
-        justify-content: center;
-      }
+      .mode-switch { justify-content: flex-start; }
+      .mode-switch .btn { flex: 1 1 auto; justify-content: center; }
     }
 
     .btn {
@@ -86,14 +83,7 @@
       align-items: center;
       gap: 6px;
       transition: 0.15s ease;
-    } .container {
-  width: 95%;
-  max-width: 100%;
-  margin: 16px auto 48px auto;
-  padding: 0 12px;
-  box-sizing: border-box;
-}
-
+    }
     .btn:hover { filter: brightness(0.96); }
     .btn-primary { background: var(--primary); color: #fff; }
     .btn-accent { background: var(--accent); color: #fff; }
@@ -101,81 +91,16 @@
     .btn-warning { background: var(--warning); color: #fff; }
     .btn-success { background: var(--success); color: #fff; }
     .btn-light { background: #e2e8f0; color: #0f172a; }
-    .btn-outline { background: transparent; color: #fff; border: 1px solid rgba(255,255,255,0.3); }
+    .btn-outline { background: transparent; color: #fff; border: 1px solid rgba(255, 255, 255, 0.3); }
     .btn-sm { padding: 6px 10px; font-size: 0.8rem; border-radius: 8px; }
-html, body {
-  width: 100%;
-  overflow-x: hidden;
-  margin: 0;
-  padding: 0;
-}
 
-.topbar {
-  width: 100%;
-  background: #0f172a;
-  color: #fff;
-  padding: 10px 12px;
-  display: flex;
-  flex-wrap: nowrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  box-sizing: border-box;
-}
-
-.brand {
-  font-weight: 800;
-  font-size: 0.95rem;
-  white-space: nowrap;
-}
-
-.mode-switch {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-}
-
-/* تنسيق القائمة المنسدلة الثلاث نقاط */
-.admin-menu {
-  position: relative;
-}
-
-.admin-menu summary {
-  list-style: none;
-  cursor: pointer;
-}
-
-.admin-menu summary::-webkit-details-marker {
-  display: none;
-}
-
-.admin-dropdown {
-  position: absolute;
-  left: 0;
-  top: calc(100% + 8px);
-  background: #fff;
-  border: 1px solid #cbd5e1;
-  border-radius: 12px;
-  padding: 8px;
-  box-shadow: 0 10px 25px rgba(0,0,0,0.2);
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  z-index: 100;
-  min-width: 180px;
-}
-
-.admin-dropdown .btn {
-  width: 100%;
-  justify-content: center;
-}
-
-.container {
-  max-width: 1180px;
-  margin: 16px 16px 48px auto;
-  padding: 0 14px;
-}
-
+    /* Container متوازن بدون إزاحة أو قص */
+    .container {
+      width: 100%;
+      max-width: 1180px;
+      margin: 16px auto 48px;
+      padding: 0 14px;
+    }
 
     .card {
       background: var(--card);
@@ -184,6 +109,7 @@ html, body {
       padding: 18px;
       box-shadow: var(--shadow);
       margin-bottom: 16px;
+      min-width: 0;
     }
     .card-title {
       margin: 0 0 14px;
@@ -216,6 +142,7 @@ html, body {
     label { display: block; font-size: 0.85rem; font-weight: 700; margin-bottom: 5px; color: #334155; }
     input, select, textarea {
       width: 100%;
+      max-width: 100%;
       padding: 10px 12px;
       border: 1px solid #cbd5e1;
       border-radius: 10px;
@@ -245,7 +172,13 @@ html, body {
     }
     .tab-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
 
-    .table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: 12px; }
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+    }
     table { width: 100%; border-collapse: collapse; min-width: 820px; font-size: 0.88rem; }
     th, td { padding: 10px 12px; border-bottom: 1px solid var(--border); text-align: right; vertical-align: middle; }
     th { background: #f1f5f9; font-weight: 800; color: #0f172a; }
@@ -263,7 +196,7 @@ html, body {
       max-height: 260px;
       overflow-y: auto;
       z-index: 30;
-      box-shadow: 0 12px 28px rgba(15,23,42,0.16);
+      box-shadow: 0 12px 28px rgba(15, 23, 42, 0.16);
     }
     .search-item {
       padding: 10px 12px;
@@ -348,13 +281,9 @@ html, body {
     .badge-red { background: #fee2e2; color: #991b1b; }
     .badge-blue { background: #dbeafe; color: #1e40af; }
 
-    /* Modal - متوسطة تماماً فوق الكيبورد */
     .modal-backdrop {
       position: fixed;
-      top: 0;
-      left: 0;
-      right: 0;
-      bottom: 0;
+      inset: 0;
       width: 100%;
       height: 100%;
       background: rgba(15, 23, 42, 0.55);
@@ -373,7 +302,7 @@ html, body {
       max-width: 420px;
       margin: 0 auto;
       padding: 20px;
-      box-shadow: 0 20px 48px rgba(0,0,0,0.25);
+      box-shadow: 0 20px 48px rgba(0, 0, 0, 0.25);
       max-height: 85dvh;
       overflow-y: auto;
     }
@@ -395,7 +324,7 @@ html, body {
       border-radius: 12px;
       font-weight: 700;
       z-index: 100;
-      box-shadow: 0 10px 24px rgba(0,0,0,0.22);
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.22);
       display: none;
       max-width: 380px;
     }
